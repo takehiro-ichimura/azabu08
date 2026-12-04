@@ -125,6 +125,9 @@
   .cta-mini { text-align: center; margin-top: 32px; }
   .cta-mini p { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
   .cta-mini p span { display: inline-block; margin: 0 .4em; }
+  /* 参加フォームのボタンの下に置く動画。画面幅に合わせて16:9で表示する */
+  .video { margin-top: 32px; }
+  .video iframe { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; border: 0; border-radius: 4px; background: #000; }
 
   dl { margin: 0; display: grid; grid-template-columns: 6.5em 1fr; row-gap: 14px; column-gap: 18px; }
   dt { color: var(--muted); font-size: 14px; letter-spacing: .1em; padding-top: 2px; }
@@ -261,6 +264,9 @@
     <div class="cta-mini">
       <a class="btn" data-ga="click_form_top" href="https://docs.google.com/forms/d/e/1FAIpQLSftnZYPLkFhbmtxED6Ksz9dtWSjLQf4QZxLt_-s8Z0oqGMbOw/viewform" target="_blank" rel="noopener"><span>参加フォームへ</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-8.5 8.5"/><path d="M19 14.5V19a1.5 1.5 0 0 1-1.5 1.5h-12A1.5 1.5 0 0 1 4 19V7a1.5 1.5 0 0 1 1.5-1.5H10"/></svg></a>
       <p><span>回答締切 2026年12月31日（木）</span><span>ご欠席・未定の方もご回答ください</span></p>
+    </div>
+    <div class="video">
+      <iframe src="https://www.youtube-nocookie.com/embed/A_Dte9z_gYo" title="08同窓会 動画" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
     </div>
   </section>
 
