@@ -52,7 +52,7 @@ window.__DATA = %s;
 </script>"""
 
 
-TITLE = '08同窓会 - 申請状況ダッシュボード'
+TITLE = '08同窓会 - 申込状況ダッシュボード'
 
 
 def main():
