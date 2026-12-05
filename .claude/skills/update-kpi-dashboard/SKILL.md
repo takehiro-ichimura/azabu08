@@ -19,29 +19,21 @@ description: 08同窓会のKPIダッシュボード（claude.ai の Dashboard �
 
 計算（`dash.calc`）: `summary`（人数・会費・目標まで）、`daily`（日別累計）、`funnel`（ファネル）。ページは `files/index.html`。
 
-## GAの数字を更新する（「GA更新して」）
+## GAの数字を更新する（毎朝の更新でいっしょにやる）
 
-GAはコネクタが無いので、内蔵ブラウザ（`mcp__Claude_Browser__*`）で読む。パスワードは入力しない。ログイン画面が出たらユーザーにログインを頼んで待つ。
+GAの数字は、Apps Script（このフォルダの `ga-export.gs`。スプレッドシートの拡張機能に入れてあり、毎朝5〜6時に動く）が、スプレッドシート「08同窓会 GAデータ」（Google Drive コネクタ `read_file_content`、fileId `1PtYx_cpWQYtGEW98AJylDPNqdth-kteZYPZT2feHowI`）に書き出している。
 
-1. イベントレポートを開く:
-   `https://analytics.google.com/analytics/web/#/a413622384p560984590/reports/explorer?r=top-events`
-   期間は右上の「過去28日間」など。期間をメモしておく（ファネルの説明文に書く）。
-2. **イベント別（`ga`）**: 表の行を JavaScript で読む。
-   ```js
-   [...document.querySelectorAll('table tr, [role=row]')].map(r=>r.innerText.replace(/\s+/g,' ').trim())
-   ```
-   `page_view` `scroll` `click_form` `click_line` `click_map` `click_calendar` など各行の「イベント数」と「総ユーザー数」を取り、
-   `[{"event":"page_view","count":502,"users":316}, …]` の形で JSON にする。
-3. **日別（`ga_daily`）**: 表の「イベント名」見出しの横の「+」→ 検索に「日付」→「日付」を選ぶと、イベント名×日付の表になる（ビューポートが狭いと押しにくいので `resize_window` 1400x900 にしてから。終わったら `preset: desktop` に戻す）。表の検索欄に `page_view` を入れて日別の「総ユーザー数」（users）と「イベント数」（views）を、`first_visit` を入れて日別の「総ユーザー数」（new_users）を読む。
-   `[{"date":"2026-10-27","users":20,"new_users":20,"views":50}, …]` の形にする。日付は `YYYY-MM-DD`。
-   近道: 絞り込みと日付の追加はURLでもできる（`FILTER` を `page_view` や `first_visit` にして開くだけ）:
-   `https://analytics.google.com/analytics/web/#/a413622384p560984590/reports/explorer?r=top-events&params=_r.explorerCard..filterTerm%3DFILTER%26_r.explorerCard..startRow%3D0%26_r.explorerCard..seldim%3D%5B%22eventName%22,%22date%22%5D`
-   イベント別の表は1ページ10行なので、`click_` で絞り込んで `click_form_top`（ご挨拶の直後のボタン）も漏れなく取る。ファネルの「参加フォームを押した」は `click_form` と `click_form_top` のユーザー数の合計。
-4. JSON をスクラッチパッドに保存し、`Artifact` の `asset: true` でダッシュボードに upload する（`url` にダッシュボードのURL）。返ってきた `/_blob/<id>` を使う。
-5. `ArtifactData` `update` で `datasets/ga` と `datasets/ga_daily` の `source`（`{kind:"file", url, name}`）と `updated`（`{at: ISO時刻, by: "Claude（GA画面から転記）"}`）を書き換える。
-6. ファネルの説明文の期間を直す（`files/index.html` の `text` を `str_replace`）:
-   `Google アナリティクス 10月7日〜11月3日の記録` の日付部分。
-7. 続けて、下の「共有用スナップショットとPDFを作り直す」で共有用スナップショットも作り直す（「ダッシュボード更新して」と言われたら、ここまでを1セットでやる）。PDFは頼まれたときだけ。
+- `ga` シート: `event, count, users`（10/1〜今日の合計）→ `ga.json` の `[{"event","count","users"}, …]`
+- `ga_daily` シート: `date, users, new_users, views, form_bottom, form_top` → `ga_daily.json` の `[{"date":"YYYY-MM-DD", …}, …]`
+- `info` シート: `updated`（書き出した日時）。古ければ（2日以上前）報告でユーザーに伝える。
+
+手順:
+1. シートを読み、`ga.json` と `ga_daily.json` を作る。
+2. `Artifact` の `asset: true` でダッシュボードに upload し（`url` にダッシュボードのURL）、返ってきた `/_blob/<id>` を `ArtifactData` `update` で `datasets/ga` と `datasets/ga_daily` の `source`（`{kind:"file", url, name}`）と `updated`（`{at, by}`）に書く。
+3. ファネルの説明文の期間（`files/index.html` の `Google アナリティクス ◯月◯日〜◯月◯日の記録`）を、`ga_daily` の最初と最後の日付に直す。
+4. スナップショットのラベルに「Google アナリティクスは◯/◯までの数字」と `ga_daily` の最後の日付を書く。
+
+シートが読めないとき（スクリプトが止まった等）は、前回の JSON をそのまま使い、報告で伝える。
 
 ## 打ち手の予定と効果（日付で管理する）
 
