@@ -10,6 +10,7 @@ responses.json 回答を [{date, status, companions, children, payment}, …] �
 """
 import argparse
 import json
+import re
 import os
 
 ROOT_TOKENS = """:root{ --font-anthropic-sans:"Noto Sans JP","Hiragino Sans",sans-serif; --font-anthropic-serif:"Noto Serif JP","Hiragino Mincho ProN",serif;
@@ -51,6 +52,9 @@ window.__DATA = %s;
 </script>"""
 
 
+TITLE = '08同窓会 - 申請状況ダッシュボード'
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--page', required=True)
@@ -63,8 +67,7 @@ def main():
     a = ap.parse_args()
 
     page = open(a.page, encoding='utf-8').read()
-    page = page.replace('<h1>08同窓会 KPI</h1>',
-                        '<h1>08同窓会 KPI</h1>\n    <p class="k-stamp">%s</p>' % a.label, 1)
+    page = re.sub(r'(<h1>[^<]*</h1>)', lambda m: m.group(1) + '\n    <p class="k-stamp">%s</p>' % a.label, page, count=1)
     data = {
         'responses': json.load(open(a.responses, encoding='utf-8')),
         'ga': json.load(open(a.ga, encoding='utf-8')),
@@ -77,7 +80,7 @@ def main():
     os.makedirs(a.out_dir, exist_ok=True)
 
     snapshot = '\n'.join([
-        '<title>08同窓会 KPI</title>',
+        '<title>%s</title>' % TITLE,
         '<meta name="claude:viewport-fit-sides" content="cover">',
         FONTS,
         '<style>', ROOT_TOKENS,
@@ -90,7 +93,7 @@ def main():
     open(os.path.join(a.out_dir, 'kpi-snapshot.html'), 'w', encoding='utf-8').write(snapshot)
 
     export = '\n'.join([
-        '<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>08同窓会 KPI</title>',
+        '<!doctype html><html lang="ja"><head><meta charset="utf-8"><title>%s</title>' % TITLE,
         FONTS,
         '<style>', ROOT_TOKENS,
         'html,body{margin:0;background:#faf8f4;-webkit-print-color-adjust:exact;print-color-adjust:exact}',
